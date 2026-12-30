@@ -2,7 +2,7 @@
 
 ## BENCH
 
-BENCH for the M-VAVE FM-1, © 2026 qu0ne (qu.one/r0dian). GPL-3.0-only (`LICENSE`).
+BENCH for the M-VAVE FM-1, © 2026 qu0ne (r0dian / qu0ne). GPL-3.0-only (`LICENSE`).
 
 Everything in `firmware/src/bench/`, `web/`, `docs/`, `tools/bench_preview.c` and `tools/gen_bench_fonts.py` is BENCH's own.
 
