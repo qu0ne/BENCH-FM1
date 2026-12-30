@@ -28,7 +28,7 @@ The sequencers are stopped at power-on: PLAY starts them.
 | ![HOME](docs/img/home.png) | ![GLO](docs/img/glo.png) | ![PATCH](docs/img/patch.png) |
 | ![XY SEQ](docs/img/xy.png) | ![MATRIX](docs/img/matrix.png) | ![MIDI](docs/img/midi.png) |
 
-**Play it in your browser:** <https://qu0ne.github.io/bench-fm1/play/> (no FM-1 needed)
+**Play it in your browser:** <https://qu0ne.github.io/BENCH-FM1/> (no FM-1 needed)
 
 **Manual and Librarian:** <https://qu0ne.github.io/bench-fm1/>
 
