@@ -9,7 +9,7 @@
  * engine, pages, presets and editor link are NOT compiled in. Everything above the drivers is BENCH's (src/bench/). */
 
 #ifndef FELUCCA_ID
-#define FELUCCA_ID "FM-1_23624100"   /* BENCH's package identity (build.py PRODUCT) */
+#define FELUCCA_ID "FM-1_6236100"   /* BENCH's package identity (build.py PRODUCT) */
 #endif
 #ifndef FELUCCA_VERSION
 #define FELUCCA_VERSION "v1.0.0"

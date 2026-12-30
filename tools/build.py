@@ -55,7 +55,7 @@ SDK_SHA256 = {
     "cfg/eq_cfg_hw.bin": "41167491bffed4651750719c973d2758adeb9021a5670d02d6a53c85ed80ea7d",
 }
 
-PRODUCT = "FM-1_23624100"          # BENCH 1.0: its own package identity, FM-1_23624 + the version's three digits (main(),
+PRODUCT = "FM-1_6236100"          # BENCH 1.0: its own package identity, FM-1_6236 + the version's three digits (main(),
                                      # from VERSION); was FM-1_7990 in Kitten Rack's family (M-VAVE stock 0XX, Open 8 + 6
                                      # digits, Felucca 9XY, Matryoshka 7XY, Kitten Rack 79XYZ)
 VERSION = None                      # FELUCCA_VERSION for release builds (default: firmware/src/modular.c)
@@ -359,16 +359,16 @@ def mmio_check():
 def main():
     global PRODUCT, VERSION
     ap = argparse.ArgumentParser()
-    ap.add_argument("--release", metavar="X.Y", help="release build: identity FM-1_23624XYZ, version string vX.Y.Z")
+    ap.add_argument("--release", metavar="X.Y", help="release build: identity FM-1_6236XYZ, version string vX.Y.Z")
     ap.add_argument("--sdk", type=Path, help="JieLi AC79 SDK checkout (default: $AC79_SDK)")
     a = ap.parse_args()
     name = "matryoshka.fwsc"
-    bv = SRC / "VERSION"            # BENCH: the identity and version follow the VERSION file (1.0.0 = FM-1_23624100)
+    bv = SRC / "VERSION"            # BENCH: the identity and version follow the VERSION file (1.0.0 = FM-1_6236100)
     if bv.exists() and not a.release:
         mv = re.fullmatch(r"(\d)\.(\d)\.(\d)", bv.read_text().strip())
         if not mv:
             raise SystemExit(f"VERSION {bv.read_text().strip()!r}: use X.Y.Z, one digit each")
-        PRODUCT = f"FM-1_23624{mv[1]}{mv[2]}{mv[3]}"
+        PRODUCT = f"FM-1_6236{mv[1]}{mv[2]}{mv[3]}"
         VERSION = "v" + bv.read_text().strip()
     if a.release:                   # one digit each: the identity has room for two (X.Y.Z and X.Y.Z.W keep X.Y's)
         m = re.fullmatch(r"(\d)\.(\d)(?:\.\d){0,2}(-[A-Za-z0-9]+)?", a.release)
@@ -378,7 +378,7 @@ def main():
         # Kitten Rack: FM-1_79Y for 0.Y (0.2 .. 0.5); from 1.0 on FM-1_79XYZ (1.0.0 = FM-1_79100), its own number on
         # The Firmware Hub, the version in it as the hub asks (https://thefirmwarehub.com/kb/#identity)
         z = (num.split(".") + ["0", "0"])[2]
-        PRODUCT = f"FM-1_23624{m[1]}{m[2]}{z}"     # BENCH: FM-1_23624 (BENCH on a phone keypad) + X Y Z
+        PRODUCT = f"FM-1_6236{m[1]}{m[2]}{z}"     # BENCH: FM-1_6236 (its own, free on the Hub) + X Y Z
         num = ".".join((num.split(".") + ["0", "0"])[:max(3, len(num.split(".")))])
         VERSION = "v" + num + ("-" + sfx.upper() if sfx else "")   # Kitten Rack; e.g. v1.0.0, v1.1.0-RC1 (MENU > SYSTEM, the splash)
         name = f"matryoshka-{a.release}.fwsc"

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BENCH · PLAY IN BROWSER</title>
+<meta name="description" content="BENCH for the M-VAVE FM-1, running in your browser: its real screens, devices and sound, no FM-1 needed.">
+<link rel="icon" href="../card.png">
+<style>
+@font-face{font-family:VT323;src:url(https://cdn.jsdelivr.net/npm/@fontsource/vt323/files/vt323-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Silkscreen;src:url(https://cdn.jsdelivr.net/npm/@fontsource/silkscreen/files/silkscreen-latin-400-normal.woff2) format("woff2")}
+:root{--ink:#0B0B0A;--body:#161513;--edge:#2E2C27;--cream:#E8E4D8;--dim:#8F8A7C;--red:#E0301E;--led:#3A0E08;--green:#5CD66E}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--cream);font:20px/1.25 VT323,ui-monospace,monospace}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px;background:var(--red);color:var(--ink);font:13px Silkscreen,monospace}
+header b{font-size:16px;margin-right:6px}
+header .sp{flex:1}
+header a,header button,header label{font:12px Silkscreen,monospace;color:var(--cream);background:var(--ink);border:0;padding:6px 10px;text-decoration:none;cursor:pointer}
+header button.on{background:var(--cream);color:var(--ink)}
+main{max-width:1180px;margin:0 auto;padding:16px}
+#fm1{background:var(--body);border:2px solid var(--edge);border-radius:16px;padding:18px;display:grid;gap:18px;
+  grid-template-columns:minmax(170px,1fr) minmax(240px,480px) minmax(250px,1.3fr);align-items:start;user-select:none;-webkit-user-select:none;touch-action:none}
+.col{display:grid;gap:14px;justify-items:center}
+.encs{display:grid;grid-template-columns:repeat(2,74px);gap:10px 14px;justify-content:center}
+.encs.k{grid-template-columns:repeat(4,64px)}
+.enc{display:grid;justify-items:center;gap:3px;font:11px Silkscreen,monospace;color:var(--dim)}
+.knob{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3b3934,#101010 70%);border:2px solid #000;position:relative;cursor:ns-resize;box-shadow:0 2px 0 #000;touch-action:none}
+.knob::after{content:'';position:absolute;left:50%;top:5px;width:3px;height:15px;margin-left:-1.5px;background:var(--cream);border-radius:2px;transform-origin:50% 22px;transform:rotate(var(--a,0deg))}
+#lcdbox{background:#000;border:3px solid #000;border-radius:6px;box-shadow:0 0 0 2px var(--edge)}
+#lcd{width:100%;aspect-ratio:1;display:block;image-rendering:pixelated}
+.btns{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:100%}
+.btn{aspect-ratio:5/6;border-radius:6px;background:#211f1c;border:2px solid #000;color:var(--cream);font:11px Silkscreen,monospace;display:grid;place-items:end center;
+  padding-bottom:6px;cursor:pointer;position:relative;box-shadow:0 2px 0 #000;touch-action:none}
+.btn::before{content:'';position:absolute;top:8px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--led)}
+.btn.lit::before{background:var(--red);box-shadow:0 0 8px var(--red)}
+.btn.down{transform:translateY(2px);box-shadow:none;background:#2d2a26}
+.btn.latched{outline:2px solid var(--red)}
+.octs{display:flex;gap:8px}
+.octs .btn{width:66px;aspect-ratio:3/2}
+.master{display:grid;justify-items:center;gap:4px;font:11px Silkscreen,monospace;color:var(--dim);width:150px}
+.master input{width:100%;accent-color:var(--red)}
+#keys{position:relative;height:150px;margin-top:18px;touch-action:none;user-select:none;-webkit-user-select:none}
+.key{position:absolute;border:2px solid #000;border-radius:0 0 6px 6px;cursor:pointer}
+.key.w{background:#dcd6c6;top:0;height:150px;z-index:1}
+.key.b{background:#1b1a18;top:0;height:92px;z-index:2}
+.key.lit.w{box-shadow:inset 0 -12px 0 var(--red)}
+.key.lit.b{box-shadow:inset 0 -9px 0 var(--red)}
+.key.down.w{background:#f3c2b9}
+.key.down.b{background:#5b1a10}
+.key span{position:absolute;bottom:16px;left:0;right:0;text-align:center;font:10px Silkscreen,monospace;color:#6d685d}
+.key.b span{color:#8f8a7c;bottom:10px}
+#help{margin-top:18px;display:grid;gap:8px;color:#cfc9b8}
+#help b{color:var(--red);font-weight:normal}
+#status{font:12px Silkscreen,monospace;color:var(--green);min-height:16px;margin-top:10px}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.86);z-index:5}
+#start div{text-align:center;max-width:560px;padding:0 18px}
+#start button{font:20px Silkscreen,monospace;color:var(--ink);background:var(--red);border:0;padding:14px 34px;cursor:pointer;margin-top:10px}
+#start img{width:200px;image-rendering:pixelated;border:1px solid var(--edge)}
+@media (max-width:900px){#fm1{grid-template-columns:1fr}#center{order:1}.col{order:2}}
+</style>
+</head>
+<body>
+<header>
+  <b>BENCH</b><span>PLAY IN BROWSER · <span id="ver"></span></span>
+  <span class="sp"></span>
+  <button id="midi" title="Play BENCH from a MIDI keyboard or controller">MIDI</button>
+  <label title="Load a BENCH .syx file: one patch, or a whole backup">LOAD .SYX<input id="file" type="file" accept=".syx" hidden></label>
+  <button id="backup" title="Save every patch in this browser as one .syx file">BACK UP</button>
+  <a href="../#manual">MANUAL</a>
+  <a href="https://github.com/qu0ne/bench-fm1">GITHUB</a>
+</header>
+<main>
+  <div id="fm1">
+    <div class="col">
+      <div class="encs" id="encs-l"></div>
+      <div class="octs" id="octs"></div>
+      <div class="master">MASTER<input id="master" type="range" min="0" max="4088" value="3200"></div>
+    </div>
+    <div id="center"><div id="lcdbox"><canvas id="lcd" width="240" height="240" aria-label="The FM-1's screen"></canvas></div></div>
+    <div class="col">
+      <div class="encs k" id="encs-r"></div>
+      <div class="btns" id="btns"></div>
+    </div>
+  </div>
+  <div id="keys"></div>
+  <div id="status"></div>
+  <div id="help">
+    <div><b>KNOBS:</b> drag up and down, or use the mouse wheel. <b>BUTTONS:</b> click; shift-click (or right-click) keeps one held, for two-button moves like SEL + PLAY or a long press. <b>KEYS:</b> click, or the computer keyboard A W S E D F T G Y H U J K O L P (Z and X: OCT- and OCT+).</div>
+    <div><b>SHORTCUTS:</b> space PLAY · enter SEL · backspace HOME · tab EDIT · arrows left and right PRESET (the next device) · arrows up and down ALGO.</div>
+    <div><b>TRY:</b> GLO, then SEL for a new patch · SAVE, then WERK for the 8 factory patches · hold GLO (shift-click it, wait a second, click it again) for the manual.</div>
+    <div>This is BENCH's own firmware code compiled for the browser: the same devices, screens and sound as on the FM-1. Your patches stay in this browser. BACK UP saves them as a .syx file that the FM-1 takes too (with the <a href="../librarian.html" style="color:var(--red)">Librarian</a>), and LOAD .SYX brings a patch or a backup from your FM-1 here. FX on the SAVE page downloads that patch as a .syx file.</div>
+  </div>
+</main>
+<div id="start"><div>
+  <img src="../img/splash.png" alt="">
+  <p>BENCH, a 1950s electronic music studio for the M-VAVE FM-1, running in your browser. Nothing is installed and nothing touches an FM-1.</p>
+  <button id="go">▶ PLAY</button>
+</div></div>
+<script src="play.js"></script>
+</body>
+</html>
