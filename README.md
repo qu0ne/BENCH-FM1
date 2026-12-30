@@ -28,6 +28,8 @@ The sequencers are stopped at power-on: PLAY starts them.
 | ![HOME](docs/img/home.png) | ![GLO](docs/img/glo.png) | ![PATCH](docs/img/patch.png) |
 | ![XY SEQ](docs/img/xy.png) | ![MATRIX](docs/img/matrix.png) | ![MIDI](docs/img/midi.png) |
 
+**Play it in your browser:** <https://qu0ne.github.io/bench-fm1/play/> (no FM-1 needed)
+
 **Manual and Librarian:** <https://qu0ne.github.io/bench-fm1/>
 
 ## Install
@@ -54,7 +56,7 @@ You need an x86-64 Linux, or Windows with WSL's Ubuntu.
 - **Linux:** `./build.sh`
 
 The first run downloads the JieLi toolchain and three files of the JieLi AC79 SDK. The firmware
-appears in `output/`. Its identity is `FM-1_23624` followed by the version's three digits (1.0.0 = `FM-1_23624100`),
+appears in `output/`. Its identity is `FM-1_6236` followed by the version's three digits (1.0.0 = `FM-1_6236100`),
 set from the file `VERSION`.
 
 Where things are:
@@ -63,6 +65,8 @@ Where things are:
 - `firmware/src/`, `firmware/hal/`, `firmware/loader/`: the FM-1 drivers and the update loader BENCH keeps from the
   firmwares before it (see [CREDITS.md](CREDITS.md)).
 - `tools/build.py`: the build; `tools/bench_preview.c`: BENCH's test bench and screen renderer on a computer.
+- `web/`: BENCH in the browser. `sh web/build_web.sh` (needs only clang and wasm-ld) compiles the same BENCH code to
+  `docs/play/bench.wasm`; `docs/play/` is the page around it.
 
 ## Credits and licence
 
