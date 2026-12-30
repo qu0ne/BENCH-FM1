@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BENCH: an electronic music studio for the M-VAVE FM-1</title>
+<meta name="description" content="BENCH: custom firmware that turns the M-VAVE FM-1 into a 1950s electronic music studio.">
+<link rel="icon" href="card.png">
+<style>
+@font-face{font-family:VT323;src:url(https://cdn.jsdelivr.net/npm/@fontsource/vt323/files/vt323-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Silkscreen;src:url(https://cdn.jsdelivr.net/npm/@fontsource/silkscreen/files/silkscreen-latin-400-normal.woff2) format("woff2")}
+:root{--ink:#0B0B0A;--panel:#1C0806;--cream:#E8E4D8;--dim:#8F8A7C;--red:#E0301E;--green:#5CD66E;--line:#3A3830}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--cream);font:22px/1.25 VT323,ui-monospace,monospace}
+a{color:var(--cream)}
+header.bar{background:var(--red);color:var(--ink);font:14px Silkscreen,monospace;padding:8px 16px;display:flex;justify-content:space-between;position:sticky;top:0;z-index:2}
+header.bar a{color:var(--ink);text-decoration:none;margin-left:16px}
+main{max-width:920px;margin:0 auto;padding:24px 16px 64px}
+.hero{display:grid;grid-template-columns:240px 1fr;gap:28px;align-items:center;margin:12px 0 28px}
+.hero img{width:240px;height:240px;image-rendering:pixelated;border:1px solid var(--line)}
+h1{font:28px Silkscreen,monospace;margin:0 0 10px;color:var(--cream)}
+h1 small{display:block;font:22px VT323,monospace;color:var(--dim);margin-top:4px}
+.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.buttons a{font:13px Silkscreen,monospace;text-decoration:none;padding:9px 14px;border:1px solid var(--red);color:var(--cream)}
+.buttons a.main{background:var(--red);color:var(--ink)}
+section,h2{scroll-margin-top:48px}
+h2{font:16px Silkscreen,monospace;color:var(--red);border-bottom:1px solid var(--line);padding-bottom:6px;margin:40px 0 12px}
+h2 span{display:inline-block;background:var(--red);color:var(--ink);padding:0 6px;margin-right:10px}
+p{margin:0 0 12px}
+b{color:var(--green);font-weight:normal}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:18px 0}
+.gallery figure{margin:0}
+.gallery img{width:100%;image-rendering:pixelated;border:1px solid var(--line);display:block}
+.gallery figcaption{font:11px Silkscreen,monospace;color:var(--dim);margin-top:5px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font:12px Silkscreen,monospace}
+.toc a{color:var(--dim);text-decoration:none}
+.toc a:hover,.buttons a:hover{color:var(--red)}
+.box{border:1px solid var(--line);background:var(--panel);padding:14px 16px;margin:12px 0}
+footer{color:var(--dim);font-size:18px;border-top:1px solid var(--line);margin-top:48px;padding-top:12px}
+@media (max-width:640px){.hero{grid-template-columns:1fr}.hero img{width:200px;height:200px}body{font-size:20px}}
+</style>
+</head>
+<body>
+<header class="bar"><span>BENCH · v1.0.0</span><nav><a href="#install">INSTALL</a><a href="#manual">MANUAL</a><a href="librarian.html">LIBRARIAN</a><a href="https://github.com/qu0ne/bench-fm1">GITHUB</a></nav></header>
+<main>
+<div class="hero">
+  <img src="img/splash.png" alt="BENCH start screen on the FM-1">
+  <div>
+    <h1>BENCH<small>An electronic music studio for the M-VAVE FM-1</small></h1>
+    <p>Custom firmware that turns the FM-1 into a 1950s electronic music studio, after the WDR studio in Cologne. A bench of 33 separate devices: nothing is wired until you patch it.</p>
+    <div class="buttons">
+      <a class="main" href="https://github.com/qu0ne/bench-fm1/releases/latest">DOWNLOAD</a>
+      <a href="librarian.html">LIBRARIAN</a>
+      <a href="#manual">MANUAL</a>
+      <a href="https://github.com/qu0ne/bench-fm1">SOURCE</a>
+    </div>
+  </div>
+</div>
+
+<div class="gallery">
+  <figure><img src="img/home.png" alt=""><figcaption>HOME: the devices and the scope</figcaption></figure>
+  <figure><img src="img/glo.png" alt=""><figcaption>GLO: a new patch</figcaption></figure>
+  <figure><img src="img/patch.png" alt=""><figcaption>PATCH: every cable</figcaption></figure>
+  <figure><img src="img/filter-in.png" alt=""><figcaption>A device's inputs, each cable its amount</figcaption></figure>
+  <figure><img src="img/xy.png" alt=""><figcaption>XY SEQ, after the René</figcaption></figure>
+  <figure><img src="img/matrix.png" alt=""><figcaption>MATRIX, after the Z8000</figcaption></figure>
+  <figure><img src="img/filterbank.png" alt=""><figcaption>FILTERBANK</figcaption></figure>
+  <figure><img src="img/midi.png" alt=""><figcaption>MIDI: notes and CCs as voltages</figcaption></figure>
+  <figure><img src="img/add.png" alt=""><figcaption>ADD a device</figcaption></figure>
+  <figure><img src="img/save.png" alt=""><figcaption>8 projects of 8 patches</figcaption></figure>
+  <figure><img src="img/manual.png" alt=""><figcaption>The manual on the unit</figcaption></figure>
+  <figure><img src="img/light.png" alt=""><figcaption>The light theme</figcaption></figure>
+</div>
+
+<h2 id="install"><span>0</span>INSTALL AND THE WAY BACK</h2>
+<p><b>INSTALL:</b> download <code>bench-fm1-vX.Y.Z.fwsc</code> from the <a href="https://github.com/qu0ne/bench-fm1/releases/latest">latest release</a> and put it on the FM-1 with M-VAVE's M-FLASHER, or from <a href="https://thefirmwarehub.com">The Firmware Hub</a>. It works on FM-1s with either flash chip.</p>
+<p><b>BACK UP FIRST:</b> before any update, or before you try another firmware, save every patch with the <a href="librarian.html">BENCH Librarian</a> (Chrome or Edge, the FM-1 on USB). RESTORE ALL puts them back.</p>
+<div class="box">
+<p><b>OCT- AND OCT+ HELD AT POWER-ON:</b> update mode, ready for any firmware, M-VAVE's own included.</p>
+<p><b>TWO FAILED STARTS IN A ROW:</b> update mode by itself.</p>
+<p style="margin:0"><b>REC HELD AT POWER-ON:</b> the FM-1's own download mode for M-FLASHER.</p>
+</div>
+
+<h2 id="manual"><span>M</span>THE MANUAL</h2>
+<p>The same text as on the unit (hold GLO: PATCH, SETTINGS, MANUAL).</p>
+<div class="toc"><a href="#ch1">WHAT BENCH IS</a><a href="#ch2">THE BUTTONS</a><a href="#ch3">PATCHING</a><a href="#ch4">THE DEVICES</a><a href="#ch5">CLOCK, USB, SAVING</a><a href="#ch6">THE WAY BACK</a><a href="#ch7">THANKS</a></div>
+<section id="ch1"><h2><span>1</span>WHAT BENCH IS</h2>
+<p>AN ELECTRONIC MUSIC STUDIO OF THE 1950s IN YOUR HANDS, AFTER THE WDR STUDIO IN COLOGNE AND ITS SIEMENS AND BERNA MACHINES.</p>
+<p>THE STUDIO IS A BENCH OF SEPARATE DEVICES. NOTHING IS WIRED UNTIL YOU PATCH IT: A SOUND IS WHAT YOU CONNECT.</p>
+<p>SIGNALS COME IN THREE KINDS, BY COLOUR: AUDIO (CREAM), MODULATION (GREEN), PULSES (RED). ANY OUTPUT CAN GO TO ANY INPUT; CABLES INTO ONE INPUT ADD UP, EACH THROUGH ITS OWN AMOUNT.</p>
+<p>THE SEQUENCERS ARE STOPPED AT POWER-ON. PLAY STARTS THEM.</p>
+</section>
+<section id="ch2"><h2><span>2</span>THE BUTTONS</h2>
+<p><b>ARP</b> ADD A DEVICE. ALGO PICKS THE FAMILY, PRESET THE DEVICE, SEL ADDS IT. IT IS PATCHED AROUND THE DEVICE YOU WERE ON.</p>
+<p><b>EDIT</b> THE NEXT SECTION OF A DEVICE: ITS KNOBS, OUT, IN.</p>
+<p><b>SEL</b> CONFIRM. HELD: THE KNOBS MOVE IN FINE STEPS. TAPPED ON A STEP: ON / OFF.</p>
+<p><b>HOME</b> THE DEVICES AND THE SCOPE. AGAIN: THE NEXT VIEW. HELD: UNDO A ROLL.</p>
+<p><b>GLO</b> A NEW PATCH (VOICE, COMPLEX, CHAOS, INIT), OR ROLL THE DEVICE YOU ARE ON. SEL ROLLS, GLO CLOSES. CHAOS: WILD MODULATION ON SENSIBLE SOUNDS; BENCH LISTENS FIRST (A MOMENT OF SILENCE), TRIES AGAIN IF IT IS SILENT, ONE-SIDED OR ALL NOISE OR TOO HEAVY, AND SETS ITS LEVEL.</p>
+<p><b>GLO HELD</b> PATCH, THEN SETTINGS, THEN THIS MANUAL.</p>
+<p><b>LFO ENV FX SEQ</b> JUMP TO A DEVICE OF THAT FAMILY; AGAIN: THE NEXT ONE.</p>
+<p><b>SAVE</b> PROJECTS AND PATCHES. GLO ROLLS A NAME, FX SENDS THE PATCH OVER USB. WERK: THE FACTORY PATCHES.</p>
+<p><b>PLAY</b> RUN FROM THE TOP, STOP. SEL + PLAY: EVERY SEQUENCER BACK TO STEP 1.</p>
+<p><b>OCT- OCT+</b> THE KEYBOARD AN OCTAVE DOWN / UP (-3 .. +3). THE OCT LIGHTS SHOW IT.</p>
+<p><b>PRESET</b> THE PREVIOUS / NEXT DEVICE. ALGO SCROLLS. K1 .. K4 SET WHAT THE STRIP SHOWS.</p>
+<p><b>REC</b> RECORD INTO A PULSES OR VOLTAGE (THE ONE ON SCREEN, OR THE FIRST). STOPPED, KEYS FILL THE STEPS IN TURN. PLAYING, KEYS AND KNOB MOVES GO INTO THE STEP PLAYING. REC AGAIN: OFF. HELD: CLEAR THE KNOBS RECORDED ON THIS DEVICE. SETTINGS, REC + MIDI: KEYS, KNOBS OR BOTH.</p>
+</section>
+<section id="ch3"><h2><span>3</span>PATCHING</h2>
+<p><b>ON A DEVICE, EDIT TO OUT</b> PICK AN OUTPUT, SEL, THEN WHERE IT GOES. EDIT TO IN: WHAT COMES IN, AND HOW MUCH: A ROW PER CABLE, EACH WITH ITS OWN AMOUNT (K2).</p>
+<p><b>EVERY KNOB HAS ITS OWN INPUT</b> MODULATE ANYTHING. MODULATION HAS AN AMOUNT FROM -100 TO +100 %.</p>
+<p><b>GLO HELD</b> PATCH SHOWS EVERY CABLE BY FAMILY. THE OUTPUT IS ALWAYS LAST AND ALWAYS LIMITED AT -1 DB.</p>
+</section>
+<section id="ch4"><h2><span>4</span>THE DEVICES</h2>
+<p><b>OSC</b> AN OSCILLATOR: SINE, RECT, SAW, TRI, CLICK. FM, AM, SYNC, DRIFT.</p>
+<p><b>NOISE</b> WHITE TO DARK NOISE.</p>
+<p><b>KEYS</b> THE KEYBOARD: GATE, TRIG, PITCH, AND THREE ZONES. A MIDI KEYBOARD PLAYS IT TOO (USB OR THE TRS JACK; SETTINGS, REC + MIDI: ITS CHANNEL). C4 IS THE MIDDLE KEY.</p>
+<p><b>MIDI</b> A MIDI KEYBOARD OR CONTROLLER AS VOLTAGES: GATE, TRIG, PITCH, VELOCITY, BEND AND FOUR CCS. EACH CC KNOB PICKS A CONTROLLER NUMBER; AT LEARN IT TAKES THE NEXT ONE YOU MOVE. PATCH A CC INTO ANY KNOB&#x27;S INPUT TO PLAY THAT KNOB.</p>
+<p><b>GEIGER</b> RANDOM CLICKS, LIKE A RADIATION COUNTER.</p>
+<p><b>ENVELOPE</b> AD, AR, ADSR OR LOOP, FROM A GATE.</p>
+<p><b>LFO</b> A SLOW OSCILLATOR FOR MODULATION. SYNC: FREE (ITS FREQ), OR A NOTE LENGTH ON BENCH&#x27;S CLOCK: THE FIRST TIME, OR MIDI CLOCK COMING IN.</p>
+<p><b>PULSE</b> A STEADY PULSE: A CLOCK.</p>
+<p><b>S&amp;H</b> SAMPLES A SIGNAL ON EACH PULSE: RANDOM STEPS.</p>
+<p><b>FOLLOWER</b> A SOUND&#x27;S LOUDNESS AS A VOLTAGE.</p>
+<p><b>FILTER</b> LOW, HIGH, BAND, OCTAVE.</p>
+<p><b>AMP</b> A VCA: THE LOUDNESS, OPENED BY A VOLTAGE.</p>
+<p><b>XFADE</b> CROSSFADES TWO SIGNALS; INV GIVES THE OPPOSITE.</p>
+<p><b>RING MOD</b> MULTIPLIES TWO SIGNALS: BELLS, METAL.</p>
+<p><b>SHIFTER</b> MOVES EVERY FREQUENCY BY THE SAME AMOUNT.</p>
+<p><b>BURST</b> A SHORT TONE BURST ON EACH PULSE.</p>
+<p><b>GATE</b> LETS SOUND THROUGH WHILE A GATE IS HIGH.</p>
+<p><b>ECHO</b> TAPE, BBD, DIGITAL OR PING-PONG. ONE A PATCH.</p>
+<p><b>FILTERBANK</b> EIGHT BANDS, LIKE THE STUDIO&#x27;S THIRD-OCTAVE FILTERS.</p>
+<p><b>REVERB</b> CHAMBER, PLATE, SPRING OR HALL. ONE A PATCH.</p>
+<p><b>ROTARY</b> A TURNING SPEAKER: SLOW, FAST, BRAKE. ONE A PATCH.</p>
+<p><b>LOGIC</b> AND, OR, XOR OF PULSES.</p>
+<p><b>COUNTER</b> DIVIDES PULSES.</p>
+<p><b>COMPUTER</b> ADDS, SUBTRACTS, MULTIPLIES VOLTAGES.</p>
+<p><b>QUANTIZER</b> ROUNDS A VOLTAGE TO A SCALE.</p>
+<p><b>SWITCH</b> UP TO 8 POSITIONS, MOVED BY CLOCK: 8 TO 1, OR 1 TO 8. ANY SIGNAL.</p>
+<p><b>TIME</b> THE CLOCK OF THE SEQUENCERS: ONE RATE (BPM, HZ, MS), A RATIO PER STEP, OR A MIDI CLOCK.</p>
+<p><b>PULSES</b> GATES PER STEP, WITH RATCHETS.</p>
+<p><b>VOLTAGE</b> A VOLTAGE PER STEP, IN A SCALE.</p>
+<p><b>XY SEQ</b> A 4 X 4 GRID WALKED BY TWO CLOCKS. BASED ON THE MAKE NOISE RENÉ.</p>
+<p><b>MATRIX</b> A GRID OF VOLTAGES, ROWS AND COLUMNS. BASED ON THE TIPTOP AUDIO Z8000.</p>
+<p><b>MIXER</b> FOUR CHANNELS TO STEREO, AND EACH ALONE (OUT 1 .. 4).</p>
+<p><b>OUTPUT</b> L, R (AND 3, 4 FOR USB), LEVEL, WIDTH, LIMIT.</p>
+</section>
+<section id="ch5"><h2><span>5</span>CLOCK, USB, SAVING</h2>
+<p><b>SETTINGS, CLOCK + USB</b> MIDI CLOCK IN ON THE TRS JACK OR USB; CLOCK OUT OVER USB; SYNC OUT PULSES ON THE RIGHT CHANNEL FOR ANALOG GEAR; USB AUDIO STEREO OR 4 OUTS (AT THE NEXT POWER-ON).</p>
+<p><b>SETTINGS, REC + MIDI</b> WHAT REC RECORDS, HOW FAR A KEY STEPS, AND THE MIDI KEYBOARD&#x27;S CHANNEL (ALL OR 1 .. 16).</p>
+<p><b>SETTINGS, THEME</b> DARK OR LIGHT. K1 PICKS A COLOUR, K2 K3 K4 SET ITS RED, GREEN, BLUE. SEL: DEFAULTS.</p>
+<p>BENCH COMES BACK AS YOU LEFT IT (KEPT WHEN THE SEQUENCERS ARE STOPPED). A * ON HOME: THE PATCH DIFFERS FROM ITS SAVED SLOT.</p>
+<p>OVERLOAD (TOP OF HOME): THE PATCH NEEDS MORE THAN THE FM-1 HAS, SO THE SOUND STOPS. REMOVE A DEVICE OR LOAD ANOTHER PATCH AND IT COMES BACK. AN OVERLOADED PATCH IS NOT KEPT FOR THE NEXT POWER-ON.</p>
+<p><b>SAVE</b> 8 PROJECTS OF 8 PATCHES. BENCH LIBRARIAN, A WEB PAGE, BACKS THEM ALL UP IN ONE .SYX FILE OVER USB AND PUTS THEM BACK (THE FM-1 ASKS FIRST).</p>
+</section>
+<section id="ch6"><h2><span>6</span>THE WAY BACK</h2>
+<p>OCT- AND OCT+ HELD AT POWER-ON: UPDATE MODE, FOR A NEW FIRMWARE. TWO FAILED STARTS IN A ROW GO THERE TOO.</p>
+</section>
+<section id="ch7"><h2><span>7</span>THANKS</h2>
+<p>THANK YOU TO MAKE NOISE AND TIPTOP AUDIO: THE RENÉ AND THE Z8000 SHAPED TWO OF BENCH&#x27;S SEQUENCERS. AND THANK YOU TO EVERYONE WHO HAS BUILT THE EURORACK SCENE: THE MAKERS, THE PLAYERS AND THE PEOPLE WHO SHARE WHAT THEY KNOW.</p>
+<p>BENCH STANDS ON THE FM-1 FIRMWARES BEFORE IT: FELUCCA (HÜGELTON INSTRUMENTS), MODULAR-1, MATRYOSHKA AND KITTEN RACK. FONTS: SILKSCREEN AND VT323 (SIL OFL).</p>
+<p><b>BENCH</b> STEPHEN · QU.ONE/R0DIAN. GPL-3.0.</p>
+</section>
+
+<footer>BENCH by qu0ne · qu.one/r0dian · GPL-3.0 · built on Felucca, Modular-1, Matryoshka and Kitten Rack (<a href="https://github.com/qu0ne/bench-fm1/blob/main/CREDITS.md">credits</a>). Not made by or affiliated with M-VAVE.</footer>
+</main>
+</body>
+</html>

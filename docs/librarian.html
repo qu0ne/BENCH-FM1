@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BENCH Librarian v1.0.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:VT323;src:url(https://cdn.jsdelivr.net/npm/@fontsource/vt323/files/vt323-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Silkscreen;src:url(https://cdn.jsdelivr.net/npm/@fontsource/silkscreen/files/silkscreen-latin-400-normal.woff2) format("woff2")}
+:root{--ink:#0b0b0a;--cream:#e8e4d8;--grey:#8f8a7c;--rule:#2a2925;--red:#e0301e;--phos:#7cff9a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--cream);font:14px Silkscreen,monospace}
+header{background:var(--red);color:var(--ink);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font:400 28px VT323,monospace;letter-spacing:1px}
+main{max-width:880px;margin:0 auto;padding:16px;display:grid;gap:14px}
+section{border:2px solid var(--rule);padding:12px}
+section h2{margin:0 0 10px;font-size:12px;color:var(--red);font-weight:400}
+label{font-size:11px;color:var(--grey);display:block;margin-bottom:4px}
+select,button,input{font:20px VT323,monospace;background:var(--ink);color:var(--cream);border:1px solid var(--grey);padding:6px 10px;min-height:44px}
+button{cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--red);color:#fff;outline:none}
+button:disabled{opacity:.4;cursor:default}
+button.go{background:var(--red);color:var(--ink);border-color:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.status{font:20px VT323,monospace;color:var(--phos);min-height:24px;margin:8px 0 0}
+table{width:100%;border-collapse:collapse;font:20px VT323,monospace;margin-top:10px}
+th{font:11px Silkscreen,monospace;color:var(--grey);text-align:left;padding:4px 6px;border-bottom:1px solid var(--rule)}
+td{padding:4px 6px;border-bottom:1px solid var(--rule)}
+td.empty{color:var(--grey)}
+td button{min-height:36px;font-size:18px;padding:2px 10px}
+p.note{font-size:11px;color:var(--grey);line-height:1.6;margin:8px 0 0}
+</style>
+</head>
+<body>
+<header><h1>BENCH LIBRARIAN</h1><span>v1.0.0 · PATCHES OVER USB · BACKUP: BENCH v0.10+ · RESTORE ALL: v0.11+</span></header>
+<main>
+<section>
+<h2>1 · CONNECT</h2>
+<div class="row">
+<button class="go" id="connect">CONNECT (ASKS FOR MIDI + SYSEX)</button>
+<div><label for="out">TO THE FM-1</label><select id="out"></select></div>
+<div><label for="in">FROM THE FM-1</label><select id="in"></select></div>
+</div>
+<p class="status" id="status" role="status">NOT CONNECTED</p>
+</section>
+
+<section>
+<h2>2 · BACK UP EVERYTHING</h2>
+<div class="row">
+<button class="go" id="backup">BACK UP ALL 64 PATCHES</button>
+<button id="stop" disabled>STOP</button>
+</div>
+<p class="status" id="progress" role="status"></p>
+<p class="note">Reads every slot of projects 1 to 8 with its name, plus the project names and the GLO settings (BENCH v0.11 and later), and saves them all in one .syx file. Takes about half a minute. Keep the FM-1 stopped while it reads.</p>
+</section>
+
+<section>
+<h2>3 · LOOK AT A PROJECT</h2>
+<div class="row">
+<div><label for="proj">PROJECT</label><select id="proj"></select></div>
+<button id="readProj">READ THIS PROJECT</button>
+<button id="getPlaying">THE PATCH PLAYING</button>
+</div>
+<table><thead><tr><th>SLOT</th><th>NAME</th><th>BYTES</th><th></th></tr></thead><tbody id="slots"></tbody></table>
+</section>
+
+<section>
+<h2>4 · PUT PATCHES BACK ON THE FM-1</h2>
+<div class="row">
+<div><label for="file">A BENCH .SYX FILE (ONE PATCH OR A WHOLE BACKUP)</label><input type="file" id="file" accept=".syx"></div>
+<button class="go" id="restore" disabled>RESTORE ALL INTO THEIR SLOTS</button>
+</div>
+<p class="status" id="rprog" role="status"></p>
+<table><thead><tr><th>FROM</th><th>NAME</th><th>BYTES</th><th></th></tr></thead><tbody id="inFile"></tbody></table>
+<p class="note">RESTORE ALL (BENCH v0.11 and later): the FM-1 asks once, SEL says yes, and every patch goes back into the slot it came from, with its name; a backup's project names and settings come back too. It replaces what is in those slots. SEND puts one patch on the FM-1 as the patch playing (SEL loads it, SAVE keeps it where you like).</p>
+</section>
+
+<p class="note">Works in Chrome or Edge (Web MIDI with SysEx). Messages: F0 7D 42 4E 01 … F7 (a patch, in parts) and
+F0 7D 42 4E 02 slot F7 (ask for one; 64 = names, 65 = settings). Restore: 03 n (begin, the FM-1 answers 04 1 / 04 0), the patches, 05 slot ok (each kept), 06 (end).</p>
+</main>
+<script>
+let midi = null, out = null, inp = null, parts = [], waiter = null, stopIt = false;
+const $ = id => document.getElementById(id);
+const say = t => { $("status").textContent = t; };
+const slotName = s => s === 127 ? "PLAYING" : s === 64 ? "NAMES" : s === 65 ? "SETTINGS" : "P" + (Math.floor(s / 8) + 1) + " · " + (s % 8 + 1);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+for (let i = 1; i <= 8; i++) $("proj").add(new Option("PROJECT " + i, i - 1));
+
+function fill() {
+  for (const [sel, list] of [["out", midi.outputs], ["in", midi.inputs]]) {
+    const s = $(sel); s.innerHTML = "";
+    for (const p of list.values()) s.add(new Option(p.name, p.id));
+    for (const o of s.options) if (/BENCH/i.test(o.text)) s.value = o.value;
+  }
+  pick();
+}
+function pick() {
+  if (inp) inp.onmidimessage = null;
+  out = midi.outputs.get($("out").value) || null;
+  inp = midi.inputs.get($("in").value) || null;
+  if (inp) inp.onmidimessage = e => take(e.data);
+  say(out && inp ? "CONNECTED: " + out.name : "NO FM-1 FOUND: PLUG IT IN, THEN CONNECT AGAIN");
+}
+$("connect").onclick = async () => {
+  if (!navigator.requestMIDIAccess) { say("THIS BROWSER HAS NO WEB MIDI: USE CHROME OR EDGE"); return; }
+  try { midi = await navigator.requestMIDIAccess({ sysex: true }); midi.onstatechange = fill; fill(); }
+  catch (e) { say("MIDI WAS NOT ALLOWED: " + e.message); }
+};
+$("out").onchange = $("in").onchange = pick;
+
+// one patch, as it arrives in parts
+let ackWaiter = null;
+function take(d) {
+  if (d[0] !== 0xF0 || d[1] !== 0x7D || d[2] !== 0x42 || d[3] !== 0x4E) return;
+  if (d[4] === 0x04 || d[4] === 0x05) { if (ackWaiter) { const w = ackWaiter; ackWaiter = null; w(Array.from(d)); } return; }
+  if (d[4] !== 0x01) return;
+  const part = d[5], n = d[6];
+  if (part === 0) parts = [];
+  parts.push(Array.from(d));
+  if (part + 1 === n && parts.length === n) {
+    const p = { name: String.fromCharCode(...parts[0].slice(8, 18)).trim() || "NO NAME", slot: d[7], data: new Uint8Array(parts.flat()) };   // (the name is in the first part)
+    parts = [];
+    if (waiter) { const w = waiter; waiter = null; w(p); }
+    else { show([p]); say("GOT " + p.name); }
+  }
+}
+// ask the FM-1 for a slot; null when it doesn't answer
+function ask(slot, ms = 2500) {
+  return new Promise(res => {
+    parts = [];
+    const t = setTimeout(() => { waiter = null; res(null); }, ms);
+    waiter = p => { clearTimeout(t); res(p); };
+    out.send([0xF0, 0x7D, 0x42, 0x4E, 0x02, slot, 0xF7]);
+  });
+}
+// read slots in turn; an empty slot answers with the patch playing (slot 127)
+async function readSlots(list, prog) {
+  const found = [];
+  for (const s of list) {
+    if (stopIt) break;
+    prog(s);
+    const p = await ask(s);
+    if (p === null) found.push({ slot: s, none: true });
+    else if (p.slot !== s) found.push({ slot: s, empty: true });
+    else found.push(p);
+    await sleep(40);
+  }
+  return found;
+}
+function saveFile(bytes, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
+  a.download = name; a.click();
+}
+const clean = s => s.replace(/[^A-Za-z0-9 -]/g, "").trim() || "PATCH";
+function rowsInto(tbody, list, withSave) {
+  tbody.innerHTML = "";
+  for (const p of list) {
+    const tr = tbody.insertRow();
+    tr.insertCell().textContent = slotName(p.slot);
+    const nm = tr.insertCell();
+    if (p.none) { nm.textContent = "NO ANSWER"; nm.className = "empty"; }
+    else if (p.empty) { nm.textContent = "EMPTY"; nm.className = "empty"; }
+    else nm.textContent = p.name;
+    tr.insertCell().textContent = p.data ? p.data.length : "";
+    const c = tr.insertCell();
+    if (p.data) {
+      const b = document.createElement("button");
+      b.textContent = withSave ? "SAVE .SYX" : "SEND";
+      b.onclick = withSave ? () => saveFile(p.data, "BENCH " + clean(p.name) + " " + slotName(p.slot).replace(" · ", "-") + ".syx") : () => sendOne(p);
+      c.appendChild(b);
+    }
+  }
+}
+const show = list => rowsInto($("slots"), list, true);
+
+$("readProj").onclick = async () => {
+  if (!out) return say("CONNECT FIRST");
+  stopIt = false;
+  const pr = +$("proj").value, list = [...Array(8)].map((_, i) => pr * 8 + i);
+  const found = await readSlots(list, s => say("READING " + slotName(s) + "…"));
+  show(found);
+  const n = found.filter(p => p.data).length;
+  say("PROJECT " + (pr + 1) + ": " + n + " PATCH" + (n === 1 ? "" : "ES") + (found.some(p => p.none) ? " · SOME SLOTS DIDN'T ANSWER: TRY AGAIN" : ""));
+};
+$("getPlaying").onclick = async () => {
+  if (!out) return say("CONNECT FIRST");
+  const p = await ask(127);
+  if (p) { show([p]); say("GOT THE PATCH PLAYING"); } else say("NO ANSWER: IS THE FM-1 RUNNING BENCH?");
+};
+
+$("backup").onclick = async () => {
+  if (!out) return say("CONNECT FIRST");
+  stopIt = false; $("backup").disabled = true; $("stop").disabled = false;
+  const found = await readSlots([...Array(64).keys()], s => { $("progress").textContent = "READING " + (s + 1) + " / 64 · " + slotName(s); });
+  if (!stopIt) for (const s of [64, 65]) {            // the names and the settings (BENCH v0.11+; v0.10 answers with the patch playing)
+    $("progress").textContent = "READING " + slotName(s);
+    const p = await ask(s, 1500);
+    if (p && p.slot === s) found.unshift(p);
+  }
+  $("backup").disabled = false; $("stop").disabled = true;
+  const keep = found.filter(p => p.data), missing = found.filter(p => p.none).length;
+  if (stopIt) { $("progress").textContent = "STOPPED: NOTHING SAVED"; return; }
+  if (!keep.length) { $("progress").textContent = missing ? "THE FM-1 DIDN'T ANSWER: IS IT RUNNING BENCH v0.10?" : "NO SAVED PATCHES FOUND"; return; }
+  const all = new Uint8Array(keep.reduce((a, p) => a + p.data.length, 0));
+  let at = 0; for (const p of keep) { all.set(p.data, at); at += p.data.length; }
+  const day = new Date().toISOString().slice(0, 10);
+  saveFile(all, "BENCH backup " + day + ".syx");
+  const np = keep.filter(p => p.slot < 64).length, sys = keep.length - np;
+  $("progress").textContent = "SAVED " + np + " PATCHES" + (sys ? " + NAMES AND SETTINGS" : "") + " IN ONE FILE" + (missing ? " · " + missing + " SLOTS DIDN'T ANSWER: RUN IT AGAIN" : "");
+  show(found.filter(p => p.slot < 64));
+};
+$("stop").onclick = () => { stopIt = true; };
+
+// a .syx file: one patch or many, listed so each can be sent
+let filePatches = [];
+$("file").onchange = async () => {
+  const f = $("file").files[0]; if (!f) return;
+  const d = new Uint8Array(await f.arrayBuffer()), frames = [];
+  let s = -1;
+  for (let i = 0; i < d.length; i++) {
+    if (d[i] === 0xF0) s = i;
+    else if (d[i] === 0xF7 && s >= 0) { frames.push(d.slice(s, i + 1)); s = -1; }
+  }
+  filePatches = []; let cur = null;
+  for (const fr of frames) {
+    if (fr[1] !== 0x7D || fr[2] !== 0x42 || fr[3] !== 0x4E || fr[4] !== 0x01) continue;
+    if (fr[5] === 0) cur = { name: String.fromCharCode(...fr.slice(8, 18)).trim() || "NO NAME", slot: fr[7], frames: [] };
+    if (!cur) continue;
+    cur.frames.push(fr);
+    if (fr[5] + 1 === fr[6]) { cur.data = { length: cur.frames.reduce((a, x) => a + x.length, 0) }; filePatches.push(cur); cur = null; }
+  }
+  rowsInto($("inFile"), filePatches, false);
+  $("restore").disabled = !filePatches.some(p => p.slot < 66);
+  const np = filePatches.filter(p => p.slot < 64 || p.slot === 127).length, sys = filePatches.length - np;
+  say(filePatches.length ? np + " PATCH" + (np === 1 ? "" : "ES") + (sys ? " + NAMES AND SETTINGS" : "") + " IN THE FILE" : "NO BENCH PATCHES IN THAT FILE");
+};
+function waitAck(ms) {
+  return new Promise(res => { const t = setTimeout(() => { ackWaiter = null; res(null); }, ms); ackWaiter = d => { clearTimeout(t); res(d); }; });
+}
+$("restore").onclick = async () => {
+  if (!out) return say("CONNECT FIRST");
+  const recs = filePatches.filter(p => p.slot < 66).sort((a, b) => (b.slot >= 64) - (a.slot >= 64));   // names and settings first
+  if (!recs.length) return;
+  $("restore").disabled = true;
+  const pr = t => { $("rprog").textContent = t; };
+  pr("ASKING THE FM-1: PRESS SEL ON IT TO RESTORE " + recs.filter(p => p.slot < 64).length + " PATCHES");
+  let a = waitAck(30000);
+  out.send([0xF0, 0x7D, 0x42, 0x4E, 0x03, Math.min(recs.filter(p => p.slot < 64).length, 127), 0xF7]);
+  a = await a;
+  if (!a) { pr("NO ANSWER: RESTORE ALL NEEDS BENCH v0.11. WITH v0.10, SEND THE PATCHES ONE BY ONE"); $("restore").disabled = false; return; }
+  if (a[5] !== 1) { pr("THE FM-1 SAID NO: NOTHING CHANGED"); $("restore").disabled = false; return; }
+  let ok = 0, bad = [];
+  for (let i = 0; i < recs.length; i++) {
+    const p = recs[i];
+    pr("RESTORING " + (i + 1) + " / " + recs.length + " · " + slotName(p.slot) + " · " + p.name);
+    const w = waitAck(6000);
+    for (const fr of p.frames) { out.send(fr); await sleep(40); }
+    const r = await w;
+    if (r && r[6] === 1) ok++; else bad.push(slotName(p.slot));
+  }
+  out.send([0xF0, 0x7D, 0x42, 0x4E, 0x06, 0xF7]);
+  const pats = recs.filter(p => p.slot < 64).length;
+  pr("RESTORED " + (ok - (recs.length - pats) + bad.filter(b => b === "NAMES" || b === "SETTINGS").length) + " OF " + pats + " PATCHES" + (bad.length ? " · NOT KEPT: " + bad.join(", ") : " · ALL DONE"));
+  $("restore").disabled = false;
+};
+async function sendOne(p) {
+  if (!out) return say("CONNECT FIRST");
+  for (const fr of p.frames) { out.send(fr); await sleep(60); }
+  say("SENT " + p.name + ": PRESS SEL ON THE FM-1, THEN SAVE IT TO " + slotName(p.slot));
+}
+</script>
+</body>
+</html>

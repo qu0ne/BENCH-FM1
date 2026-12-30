@@ -1,0 +1,11 @@
+{
+  "displayname": "BENCH",
+  "author": "qu0ne",
+  "what": "A 1950s electronic music studio after the WDR studio in Cologne: 33 devices (oscillators, noise, filterbank, ring modulator, echo, reverb, analog computer, sequencers) patched freely on the FM-1. Every knob has an input. MIDI keys and CCs, USB audio, 8 projects of 8 patches.",
+  "kinds": ["synth"],
+  "sounds": "none",
+  "image": "docs/card.png",
+  "color": "#E0301E",
+  "editor": "https://qu0ne.github.io/bench-fm1/librarian.html",
+  "cheat": "https://qu0ne.github.io/bench-fm1/"
+}
