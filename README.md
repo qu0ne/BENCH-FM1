@@ -70,7 +70,7 @@ Where things are:
 
 ## Credits and licence
 
-BENCH is by qu0ne (qu.one/r0dian). It stands on the open FM-1 firmwares before it: Felucca, Modular-1, Matryoshka
+BENCH is by qu0ne (r0dian / qu0ne). It stands on the open FM-1 firmwares before it: Felucca, Modular-1, Matryoshka
 and Kitten Rack. Thank you to Make Noise and TipTop Audio, whose René and Z8000 shaped two of BENCH's sequencers, and
 to everyone who has built the Eurorack scene. Full credits: [CREDITS.md](CREDITS.md).
 
